@@ -268,8 +268,14 @@
       line-height: 18px;
       text-align: center;
       overflow: hidden;
-      text-overflow: ellipsis;
+      text-overflow: clip;
       font-size: 0.72rem;
+    }
+
+    .calendar-holiday-badge .holiday-label {
+      display: inline-block;
+      white-space: nowrap;
+      vertical-align: top;
     }
 
     .cat-badge-count {
@@ -1200,18 +1206,24 @@
   // 휴일 명칭이 뱃지 너비를 초과할 때만 글자 크기 자동 조절
   function fitHolidayBadges() {
     document.querySelectorAll('.calendar-holiday-badge').forEach(badge => {
-      badge.style.fontSize = '';
-      if (!badge.clientWidth) return;
-      let size = parseFloat(getComputedStyle(badge).fontSize);
-      while (badge.scrollWidth > badge.clientWidth && size > 1) {
-        size = Math.max(1, size - 0.25);
-        badge.style.fontSize = `${size}px`;
+      const label = badge.querySelector('.holiday-label');
+      if (!label || !badge.clientWidth) return;
+      label.style.fontSize = '';
+      const style = getComputedStyle(badge);
+      const available = badge.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const width = label.getBoundingClientRect().width;
+      if (available > 0 && width > available) {
+        const base = parseFloat(getComputedStyle(label).fontSize);
+        label.style.fontSize = `${base * (available / width) * 0.98}px`;
       }
     });
   }
 
   window.addEventListener('resize', fitHolidayBadges);
   if (document.fonts) document.fonts.ready.then(fitHolidayBadges);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(fitHolidayBadges).observe(document.getElementById('calendar-grid'));
+  }
 
   function renderCalendar() {
     const grid = document.getElementById('calendar-grid');
@@ -1265,7 +1277,7 @@
         if (catEvents.length > 0) {
           if (cat === '휴일') {
             const holidayText = catEvents.map(e => e.content || '휴일').join(' · ');
-            html += `<div class="cat-badge-wrapper"><span class="cat-badge cat-badge-star calendar-holiday-badge">${escapeHtml(holidayText)}</span></div>`;
+            html += `<div class="cat-badge-wrapper"><span class="cat-badge cat-badge-star calendar-holiday-badge"><span class="holiday-label">${escapeHtml(holidayText)}</span></span></div>`;
             return;
           }
           const countBadge = catEvents.length > 1 ? `<span class="cat-badge-count">${catEvents.length}</span>` : '';
@@ -1288,6 +1300,7 @@
       grid.appendChild(cell);
     }
     fitHolidayBadges();
+    requestAnimationFrame(fitHolidayBadges);
   }
 
   function openDayModal(dateStr) {
