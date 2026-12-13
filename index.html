@@ -1197,6 +1197,22 @@
     }
   }
 
+  // 휴일 명칭이 뱃지 너비를 초과할 때만 글자 크기 자동 조절
+  function fitHolidayBadges() {
+    document.querySelectorAll('.calendar-holiday-badge').forEach(badge => {
+      badge.style.fontSize = '';
+      if (!badge.clientWidth) return;
+      let size = parseFloat(getComputedStyle(badge).fontSize);
+      while (badge.scrollWidth > badge.clientWidth && size > 1) {
+        size = Math.max(1, size - 0.25);
+        badge.style.fontSize = `${size}px`;
+      }
+    });
+  }
+
+  window.addEventListener('resize', fitHolidayBadges);
+  if (document.fonts) document.fonts.ready.then(fitHolidayBadges);
+
   function renderCalendar() {
     const grid = document.getElementById('calendar-grid');
     grid.innerHTML = '';
@@ -1271,6 +1287,7 @@
       cell.innerHTML = `<div class="cell-date">${i}</div>`;
       grid.appendChild(cell);
     }
+    fitHolidayBadges();
   }
 
   function openDayModal(dateStr) {
