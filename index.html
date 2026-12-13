@@ -278,15 +278,36 @@
       vertical-align: top;
     }
 
-    .mung-multiple .cat-badge {
+    .cat-badge-wrapper.mung-multiple {
       box-sizing: border-box;
-      justify-content: flex-start;
+      background-color: #bfdbfe;
+      border-radius: 3px;
+      height: 18px;
       padding: 0 2px;
+      gap: 2px;
+      min-width: 0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .cat-badge-wrapper.mung-multiple .cat-badge {
+      flex: 1 1 0;
+      width: 0;
+      min-width: 0;
+      padding: 0;
       font-size: 0.60rem;
+      justify-content: center;
+      box-shadow: none;
+      background: transparent;
+      overflow: hidden;
     }
     .mung-multiple .mung-label {
       display: inline-block;
+      flex-shrink: 0;
       white-space: nowrap;
+    }
+    .mung-multiple .cat-badge-count {
+      position: static;
+      transform: none;
+      flex-shrink: 0;
     }
 
     .cat-badge-count {
@@ -1235,7 +1256,7 @@
       const label = wrapper.querySelector('.mung-label');
       const count = wrapper.querySelector('.cat-badge-count');
       label.style.fontSize = '';
-      const available = count.getBoundingClientRect().left - label.getBoundingClientRect().left - 2;
+      const available = wrapper.querySelector('.cat-badge').clientWidth;
       const width = label.getBoundingClientRect().width;
       if (available > 0 && width > available) {
         label.style.fontSize = `${parseFloat(getComputedStyle(label).fontSize) * available / width * 0.98}px`;
