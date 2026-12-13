@@ -260,6 +260,18 @@
       width: 100%;
     }
 
+    .cat-badge-wrapper .calendar-holiday-badge {
+      display: block;
+      box-sizing: border-box;
+      min-width: 0;
+      padding: 0 2px;
+      line-height: 18px;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.72rem;
+    }
+
     .cat-badge-count {
       position: absolute;
       top: 50%;
@@ -680,7 +692,7 @@
   <div id="form-screen" class="view-screen hidden">
     <div class="screen-header">
       <button class="btn-back" id="close-form-btn">←</button>
-      <span id="form-title">일정 입력하기</span>
+      <span id="form-title">일정 입력</span>
     </div>
     <div class="screen-body">
       <div class="form-group">
@@ -721,7 +733,7 @@
       </div>
     </div>
     <div class="screen-footer">
-      <button class="btn btn-primary" id="save-event-btn">저장</button>
+      <button class="btn btn-primary" id="save-event-btn">일정 저장</button>
     </div>
   </div>
 
@@ -729,7 +741,7 @@
   <div id="schedule-list-screen" class="view-screen hidden">
     <div class="screen-header">
       <button class="btn-back" id="close-schedule-list-btn">←</button>
-      <span>일정 모아보기</span>
+      <span>일정 확인</span>
     </div>
     <div class="screen-body">
       <div class="form-group">
@@ -759,7 +771,7 @@
   <div id="detail-screen" class="view-screen hidden">
     <div class="screen-header">
       <button class="btn-back" id="close-detail-btn">←</button>
-      <span>일정 상세보기</span>
+      <span>일정 상세</span>
     </div>
     <div class="screen-body">
       <div class="form-group">
@@ -1235,6 +1247,11 @@
         const catEvents = eventsData.filter(e => e.date === dateStr && (e.category === cat || catConfig[e.category]?.name === cat));
         
         if (catEvents.length > 0) {
+          if (cat === '휴일') {
+            const holidayText = catEvents.map(e => e.content || '휴일').join(' · ');
+            html += `<div class="cat-badge-wrapper"><span class="cat-badge cat-badge-star calendar-holiday-badge">${escapeHtml(holidayText)}</span></div>`;
+            return;
+          }
           const countBadge = catEvents.length > 1 ? `<span class="cat-badge-count">${catEvents.length}</span>` : '';
           html += `<div class="cat-badge-wrapper">${getCatBadgeHtml(cat)}${countBadge}</div>`;
         }
@@ -1351,7 +1368,7 @@
 
   function openAddForm(targetDate, targetCat) {
     selectedEvent = null;
-    document.getElementById('form-title').textContent = '일정 입력하기';
+    document.getElementById('form-title').textContent = '일정 입력';
     selectedFormDate = targetDate || `${currentYear}-${String(currentMonth).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
     updateFormDateDisplay();
 
@@ -1380,7 +1397,7 @@
     if (!selectedEvent) return;
     hide('detail-screen');
 
-    document.getElementById('form-title').textContent = '일정 수정하기';
+    document.getElementById('form-title').textContent = '일정 수정';
     selectedFormDate = selectedEvent.date;
     updateFormDateDisplay();
 
