@@ -278,6 +278,17 @@
       vertical-align: top;
     }
 
+    .mung-multiple .cat-badge {
+      box-sizing: border-box;
+      justify-content: flex-start;
+      padding: 0 2px;
+      font-size: 0.60rem;
+    }
+    .mung-multiple .mung-label {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
     .cat-badge-count {
       position: absolute;
       top: 50%;
@@ -1219,6 +1230,24 @@
     });
   }
 
+  function fitMungBadges() {
+    document.querySelectorAll('.mung-multiple').forEach(wrapper => {
+      const label = wrapper.querySelector('.mung-label');
+      const count = wrapper.querySelector('.cat-badge-count');
+      label.style.fontSize = '';
+      const available = count.getBoundingClientRect().left - label.getBoundingClientRect().left - 2;
+      const width = label.getBoundingClientRect().width;
+      if (available > 0 && width > available) {
+        label.style.fontSize = `${parseFloat(getComputedStyle(label).fontSize) * available / width * 0.98}px`;
+      }
+    });
+  }
+  window.addEventListener('resize', fitMungBadges);
+  if (document.fonts) document.fonts.ready.then(fitMungBadges);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(fitMungBadges).observe(document.getElementById('calendar-grid'));
+  }
+
   window.addEventListener('resize', fitHolidayBadges);
   if (document.fonts) document.fonts.ready.then(fitHolidayBadges);
   if (typeof ResizeObserver !== 'undefined') {
@@ -1281,7 +1310,11 @@
             return;
           }
           const countBadge = catEvents.length > 1 ? `<span class="cat-badge-count">${catEvents.length}</span>` : '';
-          html += `<div class="cat-badge-wrapper">${getCatBadgeHtml(cat)}${countBadge}</div>`;
+          if (cat === '멍뭉이' && catEvents.length > 1) {
+            html += `<div class="cat-badge-wrapper mung-multiple"><span class="cat-badge cat-badge-mung"><span class="mung-label">멍뭉이</span></span>${countBadge}</div>`;
+          } else {
+            html += `<div class="cat-badge-wrapper">${getCatBadgeHtml(cat)}${countBadge}</div>`;
+          }
         }
       });
 
@@ -1301,6 +1334,8 @@
     }
     fitHolidayBadges();
     requestAnimationFrame(fitHolidayBadges);
+    fitMungBadges();
+    requestAnimationFrame(fitMungBadges);
   }
 
   function openDayModal(dateStr) {
